@@ -1,6 +1,7 @@
 "use server";
 
 import { addPost, updatePost, deletePost } from "@/lib/posts";
+import { addComment, likePost } from "@/lib/comments";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -43,4 +44,31 @@ export async function removePost(formData: FormData) {
   revalidatePath("/");
   updateTag("posts");
   redirect("/");
+}
+
+export type CommentState = { ok?: boolean; error?: string };
+
+/** 发表评论 */
+export async function createComment(
+  prevState: CommentState,
+  formData: FormData,
+): Promise<CommentState> {
+  void prevState;
+  const postSlug = String(formData.get("postSlug") || "");
+  const author = String(formData.get("author") || "").trim();
+  const content = String(formData.get("content") || "").trim();
+
+  if (!postSlug) return { ok: false, error: "缺少文章标识" };
+  if (!content) return { ok: false, error: "评论内容不能为空" };
+
+  await addComment(postSlug, author, content);
+  revalidatePath(`/posts/${postSlug}`);
+  return { ok: true };
+}
+
+/** 点赞 */
+export async function likePostAction(postSlug: string): Promise<{ likes: number }> {
+  const stats = await likePost(postSlug);
+  revalidatePath(`/posts/${postSlug}`);
+  return { likes: stats.likes };
 }

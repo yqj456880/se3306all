@@ -1,7 +1,6 @@
 import type { Post } from "./types";
 import { cacheLife, cacheTag } from "next/cache";
-
-const globalForPosts = globalThis as unknown as { __lab3Posts?: Post[] };
+import { DATA_FILES, readJson, writeJson } from "./store";
 
 const seedPosts: Post[] = [
   {
@@ -54,14 +53,31 @@ const seedPosts: Post[] = [
   },
 ];
 
-const posts: Post[] =
-  globalForPosts.__lab3Posts ?? (globalForPosts.__lab3Posts = seedPosts);
+/**
+ * 串行化写操作，避免并发写同一文件时互相覆盖。
+ * pm2 多 worker / 多实例共享同一个 data 目录时也能保持数据一致。
+ */
+let writeChain: Promise<unknown> = Promise.resolve();
+function enqueue<T>(task: () => Promise<T>): Promise<T> {
+  const result = writeChain.then(task, task);
+  writeChain = result.catch(() => undefined);
+  return result;
+}
+
+/** 读取全部文章；首次运行时用种子数据初始化 data/posts.json */
+async function loadPosts(): Promise<Post[]> {
+  const stored = await readJson<Post[] | null>(DATA_FILES.posts, null);
+  if (stored && Array.isArray(stored)) return stored;
+  await writeJson(DATA_FILES.posts, seedPosts);
+  return seedPosts;
+}
 
 export async function getPosts(category?: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag("posts");
 
+  const posts = await loadPosts();
   return category && category !== "全部"
     ? posts.filter((p) => p.category === category)
     : posts;
@@ -71,6 +87,7 @@ export async function getPost(slug: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag("posts");
+  const posts = await loadPosts();
   return posts.find((p) => p.slug === slug);
 }
 
@@ -79,24 +96,53 @@ export async function getCategories() {
   return ["全部", ...Array.from(new Set(all.map((p) => p.category)))];
 }
 
+/** 生成不冲突的 slug：post-<时间戳>，重复时追加序号 */
+async function uniqueSlug(): Promise<string> {
+  const posts = await loadPosts();
+  const base =
+    "post-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let slug = base;
+  let i = 1;
+  while (posts.some((p) => p.slug === slug)) {
+    slug = `${base}-${i++}`;
+  }
+  return slug;
+}
+
 export async function addPost(p: Omit<Post, "id" | "slug" | "publishedAt">) {
-  const post: Post = {
-    ...p,
-    id: String(Date.now()),
-    slug: "post-" + Date.now(),
-    publishedAt: new Date().toISOString().slice(0, 10),
-  };
-  posts.unshift(post);
-  return post;
+  return enqueue(async () => {
+    const posts = await loadPosts();
+    const slug = await uniqueSlug();
+    const post: Post = {
+      ...p,
+      id: String(Date.now()),
+      slug,
+      publishedAt: new Date().toISOString().slice(0, 10),
+    };
+    posts.unshift(post);
+    await writeJson(DATA_FILES.posts, posts);
+    return post;
+  });
 }
 
 export async function updatePost(slug: string, patch: Partial<Post>) {
-  const i = posts.findIndex((p) => p.slug === slug);
-  if (i >= 0) posts[i] = { ...posts[i], ...patch };
-  return posts[i];
+  return enqueue(async () => {
+    const posts = await loadPosts();
+    const i = posts.findIndex((p) => p.slug === slug);
+    if (i < 0) return undefined;
+    posts[i] = { ...posts[i], ...patch };
+    await writeJson(DATA_FILES.posts, posts);
+    return posts[i];
+  });
 }
 
 export async function deletePost(slug: string) {
-  const i = posts.findIndex((p) => p.slug === slug);
-  if (i >= 0) posts.splice(i, 1);
+  return enqueue(async () => {
+    const posts = await loadPosts();
+    const i = posts.findIndex((p) => p.slug === slug);
+    if (i < 0) return false;
+    posts.splice(i, 1);
+    await writeJson(DATA_FILES.posts, posts);
+    return true;
+  });
 }

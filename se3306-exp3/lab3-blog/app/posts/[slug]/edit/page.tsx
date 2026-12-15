@@ -1,4 +1,5 @@
 import { getPost, getPosts } from "@/lib/posts";
+import { getStats } from "@/lib/comments";
 import { removePost } from "@/app/actions";
 import LikeButton from "@/components/LikeButton";
 import Link from "next/link";
@@ -20,6 +21,8 @@ export default async function PostPage({
 
   if (!post) return <p>文章不存在</p>;
 
+  const stats = await getStats(post.slug);
+
   return (
     <article className="space-y-4">
       <h1 className="text-2xl font-bold">{post.title}</h1>
@@ -28,7 +31,10 @@ export default async function PostPage({
       </p>
       <p>{post.content}</p>
 
-      <LikeButton slug={post.slug} />
+      <div className="flex items-center gap-3">
+        <LikeButton slug={post.slug} likes={stats.likes} />
+        <span className="text-sm text-gray-500">浏览 {stats.views}</span>
+      </div>
 
       <div className="flex items-center gap-4 pt-4 border-t">
         <Link

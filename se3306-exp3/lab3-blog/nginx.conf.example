@@ -1,0 +1,45 @@
+﻿# Nginx 反向代理配置：Node + pm2 全栈部署
+# 放到 /etc/nginx/conf.d/lab3-blog.conf，修改 server_name 为你的域名或公网 IP
+
+upstream lab3_blog {
+    server 127.0.0.1:3000;
+    keepalive 32;
+}
+
+server {
+    listen 80;
+    server_name _;   # 有域名时改成 example.com
+
+    # 手机流量访问：允许大一点的请求体（文章/评论内容）
+    client_max_body_size 4m;
+
+    access_log /var/log/nginx/lab3-blog.access.log;
+    error_log  /var/log/nginx/lab3-blog.error.log;
+
+    # 静态资源直接由 Next 服务提供，反代做缓存
+    location /_next/static/ {
+        proxy_pass http://lab3_blog;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_cache_valid 200 1h;
+        expires 1h;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location / {
+        proxy_pass http://lab3_blog;
+        proxy_http_version 1.1;
+
+        # Server Actions 依赖的请求头
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Next 的流式响应（RSC / PPR）不能被缓冲，否则页面卡住
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+}

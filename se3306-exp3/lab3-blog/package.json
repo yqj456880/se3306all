@@ -6,8 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "start:standalone": "node .next/standalone/server.js",
     "lint": "eslint"
   },
+  "packageManager": "pnpm@10.20.0",
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
     "next": "16.5.1",
