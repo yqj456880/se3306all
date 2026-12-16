@@ -1,0 +1,248 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #242323;
+  background: #f7f5f0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgb(226 216 196 / 38%), transparent 32rem),
+    #f7f5f0;
+}
+
+button {
+  font: inherit;
+}
+
+.page-shell {
+  width: min(100% - 48px, 960px);
+  margin: 0 auto;
+  padding: 82px 0 32px;
+}
+
+.page-header {
+  padding: 0 0 50px;
+  border-bottom: 1px solid #dedbd4;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  color: #987541;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.18em;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(42px, 8vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.page-header__intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 20px 0 0;
+  color: #77736c;
+  font-size: 14px;
+}
+
+.page-header__intro span {
+  color: #242323;
+}
+
+.collection {
+  padding-top: 40px;
+}
+
+.collection__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.collection__heading .eyebrow {
+  margin-bottom: 8px;
+}
+
+.collection__heading h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.collection__count {
+  padding-bottom: 5px;
+  color: #77736c;
+  font-size: 13px;
+}
+
+.movie-list__items {
+  display: grid;
+  gap: 10px;
+}
+
+.movie-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 88px;
+  padding: 18px 22px;
+  border: 1px solid #e6e2d9;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 72%);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.movie-card:hover {
+  transform: translateY(-1px);
+  border-color: #c9b58e;
+  box-shadow: 0 8px 24px rgb(46 38 22 / 5%);
+}
+
+.movie-card--sm {
+  min-height: 72px;
+  padding: 14px 18px;
+}
+
+.movie-card--lg {
+  min-height: 104px;
+  padding: 22px 26px;
+}
+
+.movie-card__copy h3 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.movie-card__copy p {
+  margin: 6px 0 0;
+  color: #8b867d;
+  font-size: 12px;
+}
+
+.movie-card__toggle,
+.load-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #ddd7ca;
+  border-radius: 7px;
+  color: #575249;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.movie-card__toggle:hover,
+.load-more:hover {
+  border-color: #a9864d;
+  color: #795a2d;
+}
+
+.movie-card__toggle--watched {
+  border-color: #d3c3a5;
+  color: #795a2d;
+  background: #f6f1e7;
+}
+
+.load-more {
+  display: flex;
+  min-width: 145px;
+  margin: 22px auto 0;
+}
+
+.load-more span {
+  font-size: 16px;
+}
+
+.movie-list__empty,
+.movie-list__end,
+.status-message {
+  padding: 28px 20px;
+  border: 1px dashed #ded8cb;
+  border-radius: 10px;
+  color: #77736c;
+  text-align: center;
+}
+
+.movie-list__end {
+  margin: 22px 0 0;
+  padding: 10px;
+  border: 0;
+  font-size: 12px;
+}
+
+.status-message {
+  margin: 0;
+}
+
+.status-message--error {
+  border-color: #e2c5bd;
+  color: #9c4938;
+}
+
+.page-footer {
+  margin-top: 62px;
+  padding-top: 20px;
+  border-top: 1px solid #dedbd4;
+  color: #969188;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .page-shell {
+    width: min(100% - 32px, 960px);
+    padding-top: 54px;
+  }
+
+  .page-header {
+    padding-bottom: 34px;
+  }
+
+  .collection {
+    padding-top: 30px;
+  }
+
+  .movie-card {
+    padding: 15px;
+  }
+
+  .movie-card__copy h3 {
+    font-size: 17px;
+  }
+
+  .movie-card__toggle {
+    flex-shrink: 0;
+    padding: 0 10px;
+  }
+}
