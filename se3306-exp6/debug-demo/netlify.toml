@@ -1,0 +1,13 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+# 单页应用：刷新 /user/42、/user/42/fans 时回退到 index.html，交给 vue-router 处理
+# （/api/* 由 netlify/functions/api.mts 处理，优先于这条规则）
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
