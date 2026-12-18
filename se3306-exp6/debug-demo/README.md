@@ -69,3 +69,14 @@ debug-demo/
 - **不想装依赖**：没有 `npm install` 就跑不了（Vue 单文件组件需要编译），这一步省不掉。
 - **想看真实 401 的响应体**：Network 选中请求 → Response 标签，能看到 `{"message":"未授权：收到的 Authorization 是「Bearer null」"}`。
 - **把案例讲成“修好版”**：顶栏两个开关都关掉，就是修好之后的样子，可以留作对照。
+
+## 七、部署到 Netlify
+
+线上没有“两个终端”：Netlify 只托管 `dist` 里的静态页面，`server/server.mjs`（8787）和 vite 的 `/api` 代理都不存在。所以 mock 接口改成了 Netlify Function：
+
+- `server/mock.mjs`：接口逻辑（401 / 用户 / 5000 粉丝），本地和线上共用
+- `server/server.mjs`：本地 `npm run api` 用，内部调用 `mock.mjs`
+- `netlify/functions/api.mts`：线上接管所有 `/api/*` 请求，同样调用 `mock.mjs`
+- `netlify.toml`：构建命令、发布目录，以及 `/* → /index.html` 的单页应用回退（刷新 `/user/42` 不再 404）
+
+部署后只需打开站点地址，一个页面、一个域名，`/api` 自动可用，不需要额外启动任何服务。
